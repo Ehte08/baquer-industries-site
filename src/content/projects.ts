@@ -1,0 +1,212 @@
+/**
+ * Per-project brand kit, pulled from each client site's actual repo/CSS —
+ * the work overlay renders in the project's own voice.
+ */
+export interface ProjectTheme {
+  /** Font stack for the oversized display name + stat value */
+  displayFamily: string;
+  displayWeight: number;
+  displayStyle?: "italic";
+  displayTransform?: "uppercase";
+  /** letter-spacing for the display name (CSS value) */
+  displayTracking?: string;
+  /** Optional font for captions/tags (e.g. a tech mono) */
+  captionFamily?: string;
+  /** Optional font + style for the pitch copy */
+  bodyFamily?: string;
+  bodyStyle?: "italic";
+  /** The site's primary accent color */
+  accent: string;
+  /** Neon text-glow on the display name (Project Blue's signature) */
+  glow?: boolean;
+}
+
+export interface Project {
+  slug: string;
+  index: string;
+  name: string;
+  client: string;
+  url: string;
+  /** Cinematic one-liner under the name */
+  pitch: string;
+  /** The outcome stat rendered as a spec-cell */
+  stat: { value: string; label: string };
+  tags: string[];
+  year: string;
+  image: string;
+  /** Portrait phone screenshot, served below the md breakpoint */
+  imageMobile: string;
+  theme: ProjectTheme;
+}
+
+export const projects: Project[] = [
+  {
+    slug: "coretherm",
+    index: "01",
+    name: "CoreTherm Aerial",
+    client: "CoreTherm Aerial — drone thermal inspection",
+    url: "https://corethermaerial.com",
+    pitch:
+      "A full B2B web presence for a drone thermal-imaging company — cinematic drone footage, scroll-driven method walkthrough, and a case-study carousel that sells inspections.",
+    stat: { value: "90%", label: "asset size cut in optimization pass" },
+    tags: ["Next.js", "Motion", "B2B"],
+    year: "2026",
+    image: "/work/coretherm.webp",
+    imageMobile: "/work/coretherm-mobile.webp",
+    // Barlow Condensed 700 uppercase + deep red, per coretherm-site
+    theme: {
+      displayFamily: "'Barlow Condensed', 'InterVariable', sans-serif",
+      displayWeight: 700,
+      displayTransform: "uppercase",
+      displayTracking: "0.01em",
+      accent: "#c8191a",
+    },
+  },
+  {
+    slug: "muneezy",
+    index: "02",
+    name: "Muneezy Auto Sales",
+    client: "Independent dealership — Medford, NY",
+    url: "https://muneezyautosales.com",
+    pitch:
+      "A dealership site the owner runs himself — Git-backed CMS inventory, one-tap text-to-buy CTAs, financing applications, and vehicle SEO schema. Zero developer needed after handoff.",
+    stat: { value: "0", label: "developer hours needed post-handoff" },
+    tags: ["Astro", "TinaCMS", "SEO"],
+    year: "2026",
+    image: "/work/muneezy.webp",
+    imageMobile: "/work/muneezy-mobile.webp",
+    // Understated Inter + warm sand accent, per muneezy-auto-sales
+    theme: {
+      displayFamily: "'InterVariable', 'Inter', sans-serif",
+      displayWeight: 600,
+      accent: "#c8b89a",
+    },
+  },
+  {
+    slug: "project-blue",
+    index: "03",
+    name: "Project Blue",
+    client: "Funding & networking platform for entrepreneurs",
+    url: "https://projectblueadopters.com",
+    pitch:
+      "A single-purpose conversion page for a Web3 funding network — viewport-locked hero, live funding ticker, and every pixel pointed at one CTA.",
+    stat: { value: "1", label: "CTA — the whole page converges on it" },
+    tags: ["React", "Three.js", "Landing"],
+    year: "2026",
+    image: "/work/project-blue.webp",
+    imageMobile: "/work/project-blue-mobile.webp",
+    // Barlow uppercase wide-tracked, Share Tech Mono captions, neon cyan
+    theme: {
+      displayFamily: "'Barlow', 'InterVariable', sans-serif",
+      displayWeight: 700,
+      displayTransform: "uppercase",
+      displayTracking: "0.12em",
+      captionFamily: "'Share Tech Mono', monospace",
+      accent: "#06b6d4",
+      glow: true,
+    },
+  },
+  {
+    slug: "randi-reed",
+    index: "04",
+    name: "Randi Reed Foundation",
+    client: "501(c)(3) nonprofit — repeat client",
+    url: "https://randi-reed-foundation.vercel.app",
+    pitch:
+      "A warm, photo-driven nonprofit site with live Stripe donations, gala registration, and volunteer signup — built for the same family behind CoreTherm, who came back.",
+    stat: { value: "2×", label: "repeat client — same family, second build" },
+    tags: ["Next.js", "Stripe", "Nonprofit"],
+    year: "2026",
+    image: "/work/randi-reed.webp",
+    imageMobile: "/work/randi-reed-mobile.webp",
+    // Spectral serif + warm khaki, per randi-reed-foundation
+    theme: {
+      displayFamily: "'Spectral', Georgia, serif",
+      displayWeight: 600,
+      accent: "#ab9c6d",
+    },
+  },
+  {
+    slug: "fleur-de-saiya",
+    index: "05",
+    name: "Fleur de Saiya",
+    client: "Immersive 3D experience — self-initiated",
+    url: "https://3d-loveletter-clark.vercel.app",
+    pitch:
+      "An immersive WebGL experience: 34 physics-simulated forms with velvet-sheen materials, scroll-choreographed editorial type, and a depth-parallax gallery — tuned to run on a phone.",
+    stat: { value: "34", label: "physics bodies, 60fps on mobile" },
+    tags: ["R3F", "Physics", "GSAP"],
+    year: "2026",
+    image: "/work/saiya.webp",
+    imageMobile: "/work/saiya-mobile.webp",
+    // Raleway 800 scatter-letter display, Bodoni Moda italic for the poetic
+    // copy, heart-magenta accent, per 3d-loveletter-clark
+    theme: {
+      displayFamily: "'Raleway', 'InterVariable', sans-serif",
+      displayWeight: 800,
+      displayTracking: "-0.04em",
+      bodyFamily: "'Bodoni Moda', Georgia, serif",
+      bodyStyle: "italic",
+      accent: "#c040a0",
+    },
+  },
+];
+
+export interface Service {
+  index: string;
+  name: string;
+  desc: string;
+  features: string[];
+  cta: string;
+  recommended?: boolean;
+}
+
+export const services: Service[] = [
+  {
+    index: "01",
+    name: "Websites & landing pages",
+    desc: "Marketing sites, landing pages, and storefronts that load fast and convert — designed, built, and shipped on your domain.",
+    features: [
+      "Custom design + build — no templates",
+      "Conversion-first structure and copy support",
+      "SEO schema + performance pass on every page",
+      "CMS handoff — you run it yourself",
+      "Launched on your domain, fully yours",
+    ],
+    cta: "Get a custom quote",
+    recommended: true,
+  },
+  {
+    index: "02",
+    name: "Web apps & custom software",
+    desc: "Dashboards, portals, CMS-backed tools, payments — software shaped around how your business actually runs.",
+    features: [
+      "Dashboards, portals & internal tools",
+      "Payments and account flows",
+      "CMS-backed content workflows",
+      "Integrations shaped to how you operate",
+      "Documented handoff or ongoing support",
+    ],
+    cta: "Scope your build",
+  },
+  {
+    index: "03",
+    name: "ML & automation",
+    desc: "Predictive models, computer vision, and workflow automation that take real work off your plate.",
+    features: [
+      "Predictive models on your data",
+      "Computer vision pipelines",
+      "Workflow automation that removes busywork",
+      "Human-in-the-loop review where it matters",
+      "Deployed alongside your existing stack",
+    ],
+    cta: "Start a conversation",
+  },
+];
+
+export const contact = {
+  // TODO(user): swap in the LinkedIn URL before launch
+  email: "ehteshaambaquermd@gmail.com",
+  github: "https://github.com/Ehte08",
+  linkedin: "",
+};
