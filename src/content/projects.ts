@@ -127,9 +127,9 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: "fleur-de-saiya",
+    slug: "fleur-de-clark",
     index: "05",
-    name: "Fleur de Saiya",
+    name: "Fleur de Clark",
     client: "Immersive 3D experience — self-initiated",
     url: "https://3d-loveletter-clark.vercel.app",
     pitch:
@@ -137,8 +137,8 @@ export const projects: Project[] = [
     stat: { value: "34", label: "physics bodies, 60fps on mobile" },
     tags: ["R3F", "Physics", "GSAP"],
     year: "2026",
-    image: "/work/saiya.webp",
-    imageMobile: "/work/saiya-mobile.webp",
+    image: "/work/clark.webp",
+    imageMobile: "/work/clark-mobile.webp",
     // Raleway 800 scatter-letter display, Bodoni Moda italic for the poetic
     // copy, heart-magenta accent, per 3d-loveletter-clark
     theme: {
