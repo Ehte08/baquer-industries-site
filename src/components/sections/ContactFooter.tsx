@@ -1,14 +1,12 @@
-import { useId, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { Check, Copy, X } from "lucide-react";
 import { gsap, lenis, ScrollTrigger } from "@/lib/scroll";
-import { contact, services } from "@/content/projects";
-import { MagneticButton } from "@/components/MagneticButton";
-import { SelectField } from "@/components/SelectField";
+import { contact } from "@/content/projects";
+import { InquiryForm } from "@/components/InquiryForm";
+import { availabilityLabel } from "@/content/availability";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
-type SendState = "idle" | "sending" | "success" | "error";
 
-const inputClasses =
-  "w-full rounded-[4px] border border-hairline bg-canvas px-xs py-[13px] text-body-md text-ink placeholder:text-muted-soft focus:border-ink/50 focus:outline-none";
 
 /**
  * Contact mega-footer — the destination of the whole scroll journey.
@@ -21,6 +19,8 @@ const inputClasses =
 export function ContactFooter() {
   const [copied, setCopied] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
+  // One form, not two. See useMediaQuery for why this isn't a CSS `hidden`.
+  const isDesktop = useMediaQuery("(min-width: 768px)");
 
   useLayoutEffect(() => {
     // The footer is a fixed full-viewport layer and the content above it is
@@ -68,14 +68,14 @@ export function ContactFooter() {
             Have a project in mind?
           </h2>
           <p className="mt-sm max-w-[40ch] text-title-sm text-body">
-            Tell us what you're building. You'll hear back from a person — not
-            a form robot — within a day.
+            Tell us what you're building. A person reads every one of these,
+            and you'll hear back within a day.
           </p>
 
           <div className="mt-lg flex flex-wrap items-center gap-sm">
             <button
               onClick={copyEmail}
-              className="inline-flex items-center gap-xxs border-b border-ink/30 pb-xxxs text-title-sm text-ink transition-colors hover:border-brand"
+              className="inline-flex items-center gap-xxs border-b border-ink/30 pb-xxxs text-title-sm text-ink transition-colors hover:border-brand max-md:py-[12px]"
             >
               {contact.email}
               {copied ? (
@@ -88,7 +88,7 @@ export function ContactFooter() {
               href={contact.github}
               target="_blank"
               rel="noreferrer"
-              className="text-nav-link uppercase text-body transition-colors hover:text-ink"
+              className="text-nav-link uppercase text-body transition-colors hover:text-ink max-md:py-[13px]"
             >
               GitHub
             </a>
@@ -97,26 +97,37 @@ export function ContactFooter() {
                 href={contact.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="text-nav-link uppercase text-body transition-colors hover:text-ink"
+                className="text-nav-link uppercase text-body transition-colors hover:text-ink max-md:py-[13px]"
               >
                 LinkedIn
               </a>
             )}
           </div>
 
-          <ContactDialogTrigger />
+          {!isDesktop && <ContactDialogTrigger />}
         </div>
 
-        <div className="hidden md:block">
-          <ContactForm />
-        </div>
+        {isDesktop && (
+          <div>
+            <InquiryForm />
+          </div>
+        )}
       </div>
 
-      <div className="flex items-center justify-between border-t border-hairline pt-xs text-caption text-muted-soft">
-        <span>© {new Date().getFullYear()} Baquer Industries</span>
+      <div className="flex flex-wrap items-center justify-between gap-x-sm gap-y-xxs border-t border-hairline pt-xs text-caption text-muted-soft">
+        <span className="flex flex-wrap items-center gap-x-sm gap-y-xxs">
+          <span>© {new Date().getFullYear()} Baquer Industries</span>
+          {/* Plain anchors, not Lenis scrolls: these are separate documents. */}
+          <a href="/privacy.html" className="transition-colors hover:text-ink max-md:py-[14px]">
+            Privacy
+          </a>
+          <a href="/terms.html" className="transition-colors hover:text-ink max-md:py-[14px]">
+            Terms
+          </a>
+        </span>
         <span className="inline-flex items-center gap-xxs">
           <span className="h-[6px] w-[6px] rounded-full bg-success" />
-          Taking projects — Q3 2026
+          {availabilityLabel()}
         </span>
       </div>
     </footer>
@@ -143,7 +154,7 @@ function ContactDialogTrigger() {
   };
 
   return (
-    <div className="mt-lg md:hidden">
+    <div className="mt-lg">
       <button
         onClick={open}
         className="inline-block select-none bg-brand px-md py-[15px] text-button uppercase text-ink transition-colors duration-300 active:bg-brand-active"
@@ -173,102 +184,8 @@ function ContactDialogTrigger() {
             <X className="h-5 w-5" />
           </button>
         </div>
-        <ContactForm />
+        <InquiryForm />
       </dialog>
     </div>
-  );
-}
-
-/** The inquiry form itself — rendered inline on desktop, in a dialog on mobile. */
-function ContactForm() {
-  const [state, setState] = useState<SendState>("idle");
-  // The form mounts twice (desktop inline + mobile dialog) — ids must differ.
-  const id = useId();
-
-  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
-    if (data.botcheck) return; // honeypot
-
-    const key = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
-    if (!key) {
-      // No key configured yet — fall back to a prefilled mailto draft.
-      const subject = encodeURIComponent(`Project inquiry — ${data.name}`);
-      const body = encodeURIComponent(
-        `${data.message}\n\nService: ${data.service}\nCompany: ${data.company}\nReply to: ${data.email}`,
-      );
-      window.location.href = `mailto:${contact.email}?subject=${subject}&body=${body}`;
-      return;
-    }
-
-    setState("sending");
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: key,
-          subject: `New project inquiry from ${data.name}`,
-          ...data,
-        }),
-      });
-      const json = await res.json();
-      if (json.success) {
-        setState("success");
-        form.reset();
-      } else {
-        setState("error");
-      }
-    } catch {
-      setState("error");
-    }
-  };
-
-  return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-xs" aria-label="Project inquiry">
-      <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
-      <div className="grid grid-cols-1 gap-xs sm:grid-cols-2">
-        <label className="sr-only" htmlFor={`${id}-name`}>Name</label>
-        <input id={`${id}-name`} name="name" required placeholder="Name" className={inputClasses} />
-        <label className="sr-only" htmlFor={`${id}-company`}>Company name</label>
-        <input id={`${id}-company`} name="company" placeholder="Company name" className={inputClasses} />
-      </div>
-      <div className="grid grid-cols-1 gap-xs sm:grid-cols-2">
-        <label className="sr-only" htmlFor={`${id}-email`}>Email</label>
-        <input id={`${id}-email`} name="email" type="email" required placeholder="Email" className={inputClasses} />
-        <SelectField
-          name="service"
-          label="Service"
-          options={[...services.map((service) => service.name), "Not sure yet"]}
-          defaultValue="Websites & landing pages"
-          className={inputClasses}
-        />
-      </div>
-      <label className="sr-only" htmlFor={`${id}-message`}>Message</label>
-      <textarea
-        id={`${id}-message`}
-        name="message"
-        required
-        rows={4}
-        placeholder="What are we building?"
-        className={inputClasses}
-      />
-      <div className="flex items-center gap-sm">
-        <MagneticButton type="submit" variant="primary">
-          {state === "sending" ? "Sending…" : "Send it"}
-        </MagneticButton>
-        <span aria-live="polite" className="text-body-sm">
-          {state === "success" && (
-            <span className="text-success">Received — talk soon.</span>
-          )}
-          {state === "error" && (
-            <span className="text-warning">
-              Something stalled — email us directly instead.
-            </span>
-          )}
-        </span>
-      </div>
-    </form>
   );
 }

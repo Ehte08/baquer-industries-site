@@ -4,10 +4,9 @@ import { setSceneReady, setSectionProgress } from "@/lib/store";
 import { cn, supportsWebGL } from "@/lib/utils";
 import { Navbar } from "@/components/Navbar";
 import { MobileNav } from "@/components/MobileNav";
-import { Preloader } from "@/components/Preloader";
+import { SplitLoader } from "@/components/SplitLoader";
 import { PointerTracker } from "@/components/PointerTracker";
 import { Hero } from "@/components/sections/Hero";
-import { Manifesto } from "@/components/sections/Manifesto";
 import { Work } from "@/components/sections/Work";
 import { Services } from "@/components/sections/Services";
 import { About } from "@/components/sections/About";
@@ -61,7 +60,7 @@ export default function App() {
         webgl ? "bg-transparent" : "bg-canvas",
       )}
     >
-      <Preloader />
+      <SplitLoader />
       {webgl && (
         <Suspense fallback={null}>
           <SceneCanvas reducedMotion={reducedMotion} />
@@ -77,7 +76,6 @@ export default function App() {
       <main className="relative z-content">
         <div className="bg-canvas/0">
           <Hero />
-          <Manifesto />
           <Work fallback={workFallback} />
           <Services />
           <About />

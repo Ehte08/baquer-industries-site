@@ -3,7 +3,7 @@ import { Environment, Lightformer } from "@react-three/drei";
 /**
  * "Studio garage" lighting: declarative environment built from Lightformers —
  * real-light look for near-free (no shadow-casting lights). One red former
- * gives the Rosso Corsa rim; the rest are neutral white panels.
+ * gives the brand-red rim; the rest are neutral white panels.
  */
 export function Studio() {
   return (
@@ -28,7 +28,7 @@ export function Studio() {
         position={[5, 1, -1]}
         scale={[6, 2, 1]}
       />
-      {/* Rosso Corsa rim — the single red voltage in the scene */}
+      {/* Brand-red rim — the single red voltage in the scene */}
       <Lightformer
         form="ring"
         color="#da291c"

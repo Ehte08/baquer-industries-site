@@ -10,20 +10,23 @@ export function Services() {
   const pricingData: PricingData = {
     title: "Three ways we put businesses ahead.",
     subtitle:
-      "No fixed price list — every engagement is scoped and quoted to the project. Pick the lane, tell us what you're building.",
+      "Budget friendly pricing for small businesses. Every project is custom priced.",
     badgeText: "Most popular",
+    selectHint: "Pick the one closest to what you need",
     footnote:
-      "Every engagement is custom-quoted. You own everything at handoff — domain, code, and content.",
+      "Every project is quoted on its own.",
     plans: services.map((service) => ({
       id: service.index,
       name: service.name,
-      price: "Custom",
+      price: service.price ?? "Custom",
       frequency: "/ project",
       description: service.desc,
       features: service.features,
       buttonText: service.cta,
       buttonLink: "#contact",
       isFeatured: Boolean(service.recommended),
+      glyph: service.glyph,
+      inquiryValue: service.inquiryProject,
     })),
   };
 

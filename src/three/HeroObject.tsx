@@ -39,17 +39,32 @@ export function HeroObject({ reducedMotion }: { reducedMotion: boolean }) {
     ];
     easing.damp3(g.position, target, 0.6, delta);
 
+    // Hand-off to the work section. The mark was beautifully made and it
+    // never actually did anything: it floated, drifted with the pointer and
+    // slid out of frame, which made the hero and the work read as two
+    // unrelated sections. Now it turns edge-on and shrinks back as the first
+    // laptop rises, so leaving the hero is one move rather than two.
+    //
+    // Subtracting `contact` means the finale undoes it: the mark returns
+    // upright and full size rather than coming back as a turned-away sliver.
+    const away = Math.max(0, recede - contact);
+    const handoff = away * away; // holds its ground, then goes
+    easing.damp3(g.scale, 1 - handoff * 0.6, 0.6, delta);
+
     if (!reducedMotion) {
-      // Gentle oscillation, never past ~20° — the mark must always read as a B
+      // Gentle oscillation, never past ~20° — the mark must always read as a
+      // B, right up until the hand-off deliberately turns it away.
       const t = state.clock.elapsedTime;
+      const idle = 1 - handoff;
       easing.damp(
         g.rotation,
         "y",
-        Math.sin(t * 0.35) * 0.3 + state.pointer.x * 0.15,
+        (Math.sin(t * 0.35) * 0.3 + state.pointer.x * 0.15) * idle -
+          handoff * (Math.PI / 2),
         0.4,
         delta,
       );
-      easing.damp(g.rotation, "x", state.pointer.y * 0.12, 0.5, delta);
+      easing.damp(g.rotation, "x", state.pointer.y * 0.12 * idle, 0.5, delta);
     }
   });
 

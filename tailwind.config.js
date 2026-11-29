@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  content: ["./*.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
@@ -37,7 +37,7 @@ export default {
         sans: ["InterVariable", "Inter", "-apple-system", "system-ui", "sans-serif"],
       },
       fontSize: {
-        // DESIGN.md type ladder
+        // Type scale
         "display-mega": ["80px", { lineHeight: "1.05", letterSpacing: "-1.6px", fontWeight: "500" }],
         "display-xl": ["56px", { lineHeight: "1.1", letterSpacing: "-1.12px", fontWeight: "500" }],
         "display-lg": ["36px", { lineHeight: "1.2", letterSpacing: "-0.36px", fontWeight: "500" }],
@@ -53,7 +53,7 @@ export default {
         number: ["80px", { lineHeight: "1.0", letterSpacing: "-1.6px", fontWeight: "700" }],
       },
       spacing: {
-        // DESIGN.md 8px ladder
+        // 8px spacing scale
         xxxs: "4px",
         xxs: "8px",
         xs: "16px",

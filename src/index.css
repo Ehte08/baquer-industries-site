@@ -48,7 +48,7 @@ html.lenis body {
   color: var(--ink);
 }
 
-/* DESIGN.md focus token — yellow ring, visible on near-black */
+/* Focus ring: yellow, visible on near-black */
 :focus-visible {
   outline: 2px solid #f6e500;
   outline-offset: 2px;
@@ -58,7 +58,9 @@ html.lenis body {
 .grain::after {
   content: "";
   position: fixed;
-  inset: -100%;
+  /* -25% covers the drift without compositing nine screens' worth of
+     pixels every frame, which is what -100% was doing. */
+  inset: -25%;
   z-index: 30;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -68,10 +70,10 @@ html.lenis body {
 
 @keyframes grain-shift {
   0% { transform: translate(0, 0); }
-  25% { transform: translate(-2%, 3%); }
-  50% { transform: translate(3%, -2%); }
-  75% { transform: translate(-3%, -3%); }
-  100% { transform: translate(2%, 2%); }
+  25% { transform: translate(-1%, 1.5%); }
+  50% { transform: translate(1.5%, -1%); }
+  75% { transform: translate(-1.5%, -1.5%); }
+  100% { transform: translate(1%, 1%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -92,4 +94,112 @@ html.lenis body {
 }
 .no-scrollbar {
   scrollbar-width: none;
+}
+
+/* Spotlight border
+   ---------------------------------------------------------------------------
+   A radial gradient painted onto the border only, following the pointer.
+
+   The trick is mask-composite. Two masks are stacked: one clipped to the
+   content box, one covering the whole element. Excluding the first from the
+   second leaves exactly the border ring, so a gradient drawn across the
+   element shows up only on its edge.
+
+   Position comes from --gx/--gy, which each card sets on itself while the
+   pointer is inside it, so there is no global listener and no card lights up
+   unless you are actually over it. --glow fades the whole thing in and out.
+
+   Radius is inherited so this works whatever the card's corners are. */
+.spotlight {
+  position: relative;
+}
+
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px; /* the thickness of the lit border */
+  border-radius: inherit;
+  background: radial-gradient(
+    240px 240px at var(--gx, 50%) var(--gy, 50%),
+    var(--brand),
+    transparent 72%
+  );
+  opacity: var(--glow, 0);
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight::before {
+    transition: none;
+  }
+}
+
+/* Legal pages
+   ---------------------------------------------------------------------------
+   The terms and privacy documents are plain HTML rather than components, so
+   their body copy is styled here once instead of class-by-class. They inherit
+   the site's tokens but deliberately load none of its JavaScript. */
+.legal h2 {
+  margin-top: 40px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.legal p {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #969696;
+  text-wrap: pretty;
+}
+
+.legal a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal a:hover {
+  color: var(--brand);
+}
+
+/* Scroll cue
+   ---------------------------------------------------------------------------
+   A short red segment travelling down a hairline track. Used at the top of
+   the work section, where the heading sits alone with the first laptop below
+   the fold and the screen reads as an ending rather than a beginning.
+
+   Deliberately not the word SCROLL: that was removed from the hero at the
+   client's request, so repeating it here would be odd. */
+@keyframes scroll-cue {
+  0%   { transform: translateY(-120%); opacity: 0; }
+  25%  { opacity: 1; }
+  75%  { opacity: 1; }
+  100% { transform: translateY(320%); opacity: 0; }
+}
+
+.scroll-cue-dot {
+  animation: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-dot {
+    animation: none;
+    transform: translateY(100%);
+    opacity: 1;
+  }
 }

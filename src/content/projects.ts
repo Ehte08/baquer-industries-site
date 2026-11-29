@@ -44,10 +44,10 @@ export const projects: Project[] = [
     slug: "coretherm",
     index: "01",
     name: "CoreTherm Aerial",
-    client: "CoreTherm Aerial — drone thermal inspection",
+    client: "CoreTherm Aerial · Drone thermal inspection",
     url: "https://corethermaerial.com",
     pitch:
-      "A full B2B web presence for a drone thermal-imaging company — cinematic drone footage, scroll-driven method walkthrough, and a case-study carousel that sells inspections.",
+      "A full B2B web presence for a drone thermal-imaging company. Cinematic drone footage, a scroll-driven walkthrough of the method, and a case-study carousel built to sell inspections.",
     stat: { value: "90%", label: "asset size cut in optimization pass" },
     tags: ["Next.js", "Motion", "B2B"],
     year: "2026",
@@ -66,10 +66,10 @@ export const projects: Project[] = [
     slug: "muneezy",
     index: "02",
     name: "Muneezy Auto Sales",
-    client: "Independent dealership — Medford, NY",
+    client: "Independent dealership · Medford, NY",
     url: "https://muneezyautosales.com",
     pitch:
-      "A dealership site the owner runs himself — Git-backed CMS inventory, one-tap text-to-buy CTAs, financing applications, and vehicle SEO schema. Zero developer needed after handoff.",
+      "A dealership site the owner runs himself. Inventory through a Git-backed CMS, one-tap text-to-buy buttons, financing applications and vehicle SEO. He has not needed a developer since.",
     stat: { value: "0", label: "developer hours needed post-handoff" },
     tags: ["Astro", "TinaCMS", "SEO"],
     year: "2026",
@@ -89,8 +89,8 @@ export const projects: Project[] = [
     client: "Funding & networking platform for entrepreneurs",
     url: "https://projectblueadopters.com",
     pitch:
-      "A single-purpose conversion page for a Web3 funding network — viewport-locked hero, live funding ticker, and every pixel pointed at one CTA.",
-    stat: { value: "1", label: "CTA — the whole page converges on it" },
+      "A single-purpose conversion page for a Web3 funding network. Viewport-locked hero, a live funding ticker, and every pixel aimed at one button.",
+    stat: { value: "1", label: "call to action on the entire page" },
     tags: ["React", "Three.js", "Landing"],
     year: "2026",
     image: "/work/project-blue.webp",
@@ -110,11 +110,11 @@ export const projects: Project[] = [
     slug: "randi-reed",
     index: "04",
     name: "Randi Reed Foundation",
-    client: "501(c)(3) nonprofit — repeat client",
+    client: "501(c)(3) nonprofit · Repeat client",
     url: "https://randi-reed-foundation.vercel.app",
     pitch:
-      "A warm, photo-driven nonprofit site with live Stripe donations, gala registration, and volunteer signup — built for the same family behind CoreTherm, who came back.",
-    stat: { value: "2×", label: "repeat client — same family, second build" },
+      "A warm, photo-driven nonprofit site with live Stripe donations, gala registration and volunteer signup. Built for the same family behind CoreTherm, who came back for a second one.",
+    stat: { value: "2×", label: "builds for the same family" },
     tags: ["Next.js", "Stripe", "Nonprofit"],
     year: "2026",
     image: "/work/randi-reed.webp",
@@ -130,10 +130,10 @@ export const projects: Project[] = [
     slug: "fleur-de-clark",
     index: "05",
     name: "Fleur de Clark",
-    client: "Immersive 3D experience — self-initiated",
+    client: "Immersive 3D experience · Self-initiated",
     url: "https://3d-loveletter-clark.vercel.app",
     pitch:
-      "An immersive WebGL experience: 34 physics-simulated forms with velvet-sheen materials, scroll-choreographed editorial type, and a depth-parallax gallery — tuned to run on a phone.",
+      "An immersive WebGL experience. 34 physics-simulated forms in velvet-sheen materials, editorial type choreographed to the scroll, and a depth-parallax gallery, all tuned to run on a phone.",
     stat: { value: "34", label: "physics bodies, 60fps on mobile" },
     tags: ["R3F", "Physics", "GSAP"],
     year: "2026",
@@ -159,53 +159,69 @@ export interface Service {
   features: string[];
   cta: string;
   recommended?: boolean;
+  /**
+   * Shown in the price slot. Leave it unset for tiers that are genuinely
+   * scoped per project and the card falls back to "Custom".
+   *
+   * Naming a figure on the entry tier is deliberate: every studio site says
+   * "Custom", so a visitor reads it as "thousands" and leaves. A real number
+   * on the tier most people want tells them they can afford to ask.
+   */
+  price?: string;
+  /**
+   * The step-one answer this tier implies. Must match a choice value in
+   * inquiry.ts: picking a card pre-answers the form's first question.
+   */
+  inquiryProject: string;
+  /** Which schematic the card carries, so the three differ at a glance. */
+  glyph: "site" | "app" | "ml";
 }
 
 export const services: Service[] = [
   {
     index: "01",
     name: "Websites & landing pages",
-    desc: "Marketing sites, landing pages, and storefronts that load fast and convert — designed, built, and shipped on your domain.",
+    desc: "Marketing sites, landing pages and storefronts that load fast and bring in work. Designed, built and launched on your own domain.",
     features: [
-      "Custom design + build — no templates",
+      "Custom design and build, never a template",
       "Conversion-first structure and copy support",
-      "SEO schema + performance pass on every page",
-      "CMS handoff — you run it yourself",
-      "Launched on your domain, fully yours",
+      "CMS handoff so you run it yourself",
     ],
     cta: "Get a custom quote",
+    inquiryProject: "A website or landing page",
+    glyph: "site",
     recommended: true,
   },
   {
     index: "02",
     name: "Web apps & custom software",
-    desc: "Dashboards, portals, CMS-backed tools, payments — software shaped around how your business actually runs.",
+    desc: "Dashboards, portals, CMS-backed tools and payments. Software shaped around how your business actually runs.",
     features: [
       "Dashboards, portals & internal tools",
       "Payments and account flows",
-      "CMS-backed content workflows",
       "Integrations shaped to how you operate",
-      "Documented handoff or ongoing support",
     ],
     cta: "Scope your build",
+    inquiryProject: "A web app or custom software",
+    glyph: "app",
   },
   {
     index: "03",
     name: "ML & automation",
-    desc: "Predictive models, computer vision, and workflow automation that take real work off your plate.",
+    desc: "Predictive models, computer vision and workflow automation that take real work off your plate.",
     features: [
       "Predictive models on your data",
-      "Computer vision pipelines",
       "Workflow automation that removes busywork",
-      "Human-in-the-loop review where it matters",
-      "Deployed alongside your existing stack",
+      "A human reviews the output where it matters",
     ],
     cta: "Start a conversation",
+    inquiryProject: "ML or automation",
+    glyph: "ml",
   },
 ];
 
 export const contact = {
-  // TODO(user): swap in the LinkedIn URL before launch
+  // TODO: add the LinkedIn URL
   email: "ehteshaambaquermd@gmail.com",
   github: "https://github.com/Ehte08",
   linkedin: "",

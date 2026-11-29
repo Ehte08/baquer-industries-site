@@ -28,6 +28,14 @@ const HINGE_OPEN = -0.425;
 /** Focal-distance window inside which a laptop counts as "open". */
 const OPEN_WINDOW = 0.55;
 
+/**
+ * Scrolling the page on the lid was tried and reverted. It needs vertical
+ * overflow to pan through and the captures are exactly the screen's aspect,
+ * so the only way to make room was to zoom in — which cropped the client's
+ * logo and the first word of their headline. Showing their site correctly
+ * beats animating it. Full-height captures would make it work properly.
+ */
+
 useGLTF.preload(MODEL_URL, DRACO_PATH);
 
 interface GLTFResult {
@@ -71,7 +79,12 @@ export function Laptops() {
         const imageAspect = img.width / img.height;
         const repeatX = Math.min(1, screenAspect / imageAspect);
         tex.repeat.set(repeatX, 1);
-        tex.offset.set((1 - repeatX) / 2, 0);
+        // The captures are 1.6:1, near enough the shape of the screen mesh,
+        // so repeatX resolves to ~1 and almost nothing is cropped. This
+        // stays as a safety net: drop in a differently shaped image later
+        // and it will be trimmed from the right rather than through the
+        // middle, which is where a website keeps its logo and headline.
+        tex.offset.set(Math.min(0.02, (1 - repeatX) / 2), 0);
         tex.needsUpdate = true;
         return new MeshBasicMaterial({ map: tex, toneMapped: false });
       }),
@@ -99,7 +112,10 @@ export function Laptops() {
     // Landscape: laptop center-stage with the editorial type composed around
     // it. Portrait: upper half, info stack at the bottom.
     const targetX = 0;
-    const yBias = portrait ? 0.35 : 0;
+    // The nav pill is fixed, centred and sits in the DOM layer above this
+    // one, so nothing here can lay out around it. A small downward bias in
+    // landscape keeps the lid clear of it; there is free space below.
+    const yBias = portrait ? 0.35 : -0.28;
     easing.damp(root.position, "x", targetX, 0.3, delta);
     // progress is already Lenis-smoothed — keep this damp light so the
     // laptop doesn't lag its DOM overlay.
@@ -147,6 +163,7 @@ function Laptop({
   const innerRef = useRef<Group>(null);
   const hingeRef = useRef<Group>(null);
   const openness = useRef(0);
+  const hovered = useRef(false);
 
   useFrame((state, delta) => {
     const float = floatRef.current;
@@ -177,24 +194,34 @@ function Laptop({
     // Closed laptops lean back further so their top face catches the studio
     // light — edge-on against the dark canvas they'd disappear.
     const baseTilt = MathUtils.lerp(0.42, 0.12, eased);
+    // Hovering makes it lean into the cursor properly rather than drifting.
+    // Clicking opens the live site and nothing on screen said so; leaning,
+    // lifting and growing under the pointer is how it says so.
+    const lean = hovered.current ? 2.6 : 1;
     easing.damp(
       float.rotation,
       "x",
-      baseTilt + eased * (Math.cos(t / 10) / 12) + pointer.y * 0.04,
+      baseTilt + eased * (Math.cos(t / 10) / 12) + pointer.y * 0.04 * lean,
       0.25,
       delta,
     );
     easing.damp(
       float.rotation,
       "y",
-      eased * (Math.sin(t / 10) / 5) + pointer.x * 0.06,
+      eased * (Math.sin(t / 10) / 5) + pointer.x * 0.06 * lean,
       0.25,
       delta,
     );
-    easing.damp(float.position, "y", eased * Math.sin(t * 1.2) * 0.06, 0.25, delta);
+    easing.damp(
+      float.position,
+      "y",
+      eased * Math.sin(t * 1.2) * 0.06 + (hovered.current ? 0.14 : 0),
+      0.25,
+      delta,
+    );
 
     const portrait = state.size.width < state.size.height;
-    const s = portrait ? 0.18 : 0.26;
+    const s = (portrait ? 0.18 : 0.26) * (hovered.current ? 1.04 : 1);
     easing.damp3(inner.scale, s, 0.3, delta);
   });
 
@@ -210,9 +237,12 @@ function Laptop({
 
   const onPointerOver = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
-    if (openness.current >= 0.7) document.body.style.cursor = "pointer";
+    if (openness.current < 0.7) return;
+    hovered.current = true;
+    document.body.style.cursor = "pointer";
   };
   const onPointerOut = () => {
+    hovered.current = false;
     document.body.style.cursor = "auto";
   };
   useEffect(

@@ -19,6 +19,7 @@ const logoGlyph = (
 const items = [
   { id: "work", label: "Work", href: "#work" },
   { id: "services", label: "Services", href: "#services" },
+  { id: "about", label: "About", href: "#about" },
 ];
 
 const EASE = "power3.out";
@@ -35,8 +36,24 @@ export function Navbar() {
   const tlRefs = useRef<Array<gsap.core.Timeline | null>>([]);
   const activeTweenRefs = useRef<Array<gsap.core.Tween | null>>([]);
   const logoRef = useRef<NavLogo3DHandle>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
   const ready = useAppStore((s) => s.ready);
   const active = useActiveSection();
+
+  // Page depth along the pill's bottom edge. The nav faded in once and then
+  // sat inert for the remaining nine screens, which is a waste of the only
+  // element on the page that is always on screen. Driven off the gsap ticker
+  // because `page` is mutated without a render, by design.
+  useEffect(() => {
+    const el = progressRef.current;
+    if (!el) return;
+    const tick = () => {
+      el.style.transform = `scaleX(${useAppStore.getState().page.toFixed(4)})`;
+    };
+    tick();
+    gsap.ticker.add(tick);
+    return () => gsap.ticker.remove(tick);
+  }, []);
 
   useEffect(() => {
     if (!ready || !ref.current) return;
@@ -116,11 +133,18 @@ export function Navbar() {
     >
       <nav
         aria-label="Main"
-        className="pointer-events-auto flex items-center gap-xxxs rounded-full border border-hairline/60 bg-canvas/70 p-xxs shadow-[0_8px_32px_rgba(0,0,0,0.4)] backdrop-blur-md"
+        className="pointer-events-auto relative flex items-center gap-xxxs rounded-full border border-hairline/60 bg-canvas/70 p-xxs shadow-[0_8px_32px_rgba(0,0,0,0.4)] backdrop-blur-md"
       >
+        {/* Inset from the ends so the line stays inside the pill's curve. */}
+        <span
+          ref={progressRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[26px] bottom-[3px] h-px origin-left bg-brand"
+          style={{ transform: "scaleX(0)" }}
+        />
         <a
           href="#top"
-          aria-label="Baquer Industries — back to top"
+          aria-label="Baquer Industries, back to top"
           onMouseEnter={handleLogoEnter}
           onClick={(e) => {
             e.preventDefault();

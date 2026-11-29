@@ -12,9 +12,15 @@ const items = [
 
 /**
  * Mobile-only floating bottom nav. Replaces the header below md: thumb-reach
- * icon targets plus the brand-red contact CTA (which also stands in for the
+ * targets plus the brand-red contact CTA (which also stands in for the
  * StickyCTA, hidden on mobile). Active section is tracked with contiguous
  * ScrollTrigger ranges so exactly one item is lit at any scroll depth.
+ *
+ * The icons carry labels because a grid and a stack of layers are not
+ * conventions anyone recognises: this is the main navigation on the devices
+ * most visitors will use, and unlabelled it was asking them to guess and
+ * then watch the page jump somewhere. The labels replace the active dot,
+ * which has nowhere left to sit.
  */
 export function MobileNav() {
   const ref = useRef<HTMLElement>(null);
@@ -47,37 +53,39 @@ export function MobileNav() {
             <a
               key={item.id}
               href={item.href}
-              aria-label={item.label}
               aria-current={isActive ? "true" : undefined}
               onClick={(e) => {
                 e.preventDefault();
                 scrollToSection(item.href);
               }}
-              className={`relative grid h-11 w-11 place-items-center rounded-full transition-colors duration-300 ${
+              className={`flex h-12 w-[56px] flex-col items-center justify-center gap-[4px] rounded-full transition-colors duration-300 ${
                 isActive ? "text-ink" : "text-muted-soft"
               }`}
             >
-              <item.icon className="h-5 w-5" strokeWidth={isActive ? 2.1 : 1.7} />
-              <span
+              <item.icon
+                className="h-[18px] w-[18px]"
+                strokeWidth={isActive ? 2.1 : 1.7}
                 aria-hidden="true"
-                className={`absolute bottom-[5px] h-[4px] w-[4px] rounded-full bg-brand transition-all duration-300 ${
-                  isActive ? "scale-100 opacity-100" : "scale-0 opacity-0"
-                }`}
               />
+              <span className="text-[9px] font-semibold uppercase leading-none tracking-[0.07em]">
+                {item.label}
+              </span>
             </a>
           );
         })}
         <a
           href="#contact"
-          aria-label="Contact"
           aria-current={active === "contact" ? "true" : undefined}
           onClick={(e) => {
             e.preventDefault();
             scrollToSection("#contact");
           }}
-          className="ml-xxxs grid h-11 w-11 place-items-center rounded-full bg-brand text-ink transition-colors duration-300 active:bg-brand-active"
+          className="ml-xxxs flex h-12 w-[56px] flex-col items-center justify-center gap-[4px] rounded-full bg-brand text-ink transition-colors duration-300 active:bg-brand-active"
         >
-          <Mail className="h-5 w-5" strokeWidth={1.9} />
+          <Mail className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
+          <span className="text-[9px] font-semibold uppercase leading-none tracking-[0.07em]">
+            Contact
+          </span>
         </a>
       </div>
     </nav>

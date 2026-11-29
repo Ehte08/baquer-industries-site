@@ -37,37 +37,58 @@ export function SplitReveal({
       return;
     }
 
-    const split = new SplitText(el, {
+    let split: SplitText | null = null;
+    let played = false;
+
+    // autoSplit re-splits whenever the element's width or font changes.
+    //
+    // SplitText freezes line breaks into separate elements at the moment it
+    // runs. This paragraph sits in a flex row competing for width with the
+    // button group, so its width is still settling then, and a line measured
+    // slightly too wide wraps again inside its own box. That is how a single
+    // word ends up stranded on its own line. Re-splitting on every layout
+    // change is the only reliable fix.
+    split = new SplitText(el, {
       type: "lines",
       linesClass: "split-line",
       mask: "lines",
       // Default "auto" writes aria-label onto generic spans/paragraphs,
       // which is prohibited ARIA; line-level splits read fine without it.
       aria: "none",
+      autoSplit: true,
+      onSplit: (self: SplitText) => {
+        // Already revealed: a resize must not replay the entrance, just
+        // put the freshly measured lines where they belong.
+        if (played) {
+          gsap.set(self.lines, { yPercent: 0 });
+          return undefined;
+        }
+        return gsap.from(self.lines, {
+          yPercent: 110,
+          duration: 1.1,
+          ease: "power4.out",
+          stagger,
+          delay,
+          onComplete: () => {
+            played = true;
+          },
+          ...(trigger === "scroll"
+            ? {
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top 85%",
+                  once: true,
+                },
+              }
+            : {}),
+        });
+      },
     });
+
     gsap.set(el, { autoAlpha: 1 });
 
-    const tween = gsap.from(split.lines, {
-      yPercent: 110,
-      duration: 1.1,
-      ease: "power4.out",
-      stagger,
-      delay,
-      ...(trigger === "scroll"
-        ? {
-            scrollTrigger: {
-              trigger: el,
-              start: "top 85%",
-              once: true,
-            },
-          }
-        : {}),
-    });
-
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-      split.revert();
+      split?.revert();
     };
   }, [ready, trigger, delay, stagger]);
 

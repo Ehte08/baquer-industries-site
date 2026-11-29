@@ -13,14 +13,14 @@ export function WorkFallback() {
         <article key={project.slug} className="border border-hairline">
           <img
             src={project.image}
-            alt={`${project.name} — website screenshot`}
+            alt={`Screenshot of the ${project.name} website`}
             className="hidden w-full md:block"
             loading="lazy"
             decoding="async"
           />
           <img
             src={project.imageMobile}
-            alt={`${project.name} — mobile website screenshot`}
+            alt={`Screenshot of the ${project.name} website on a phone`}
             className="block w-full md:hidden"
             loading="lazy"
             decoding="async"
@@ -28,7 +28,7 @@ export function WorkFallback() {
 
           <div className="p-md">
             <span className="block text-caption-upper uppercase text-muted-soft">
-              {project.index} — {project.client}
+              {project.index} · {project.client}
             </span>
             <h3
               className="mt-xxs text-[34px] leading-[1.1] text-ink md:text-display-lg"
@@ -51,7 +51,7 @@ export function WorkFallback() {
             </div>
             <div className="mt-sm flex items-center justify-between gap-sm">
               <span className="text-caption-upper uppercase text-muted-soft">
-                {project.stat.value} — {project.stat.label}
+                {project.stat.value} · {project.stat.label}
               </span>
               <a
                 href={project.url}

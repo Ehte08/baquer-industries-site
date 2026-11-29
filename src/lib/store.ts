@@ -5,7 +5,7 @@ import { create } from "zustand";
  * pointer handlers via setState, read inside useFrame via getState() —
  * never subscribed to from React components that render every frame.
  */
-export type SectionKey = "hero" | "manifesto" | "work" | "services" | "about" | "contact";
+export type SectionKey = "hero" | "work" | "services" | "about" | "contact";
 
 interface AppState {
   /** 0..1 scrub progress per section, driven by ScrollTrigger */
@@ -16,17 +16,23 @@ interface AppState {
   velocity: number;
   /** Normalized pointer, -1..1 */
   pointer: { x: number; y: number };
-  /** Preloader finished — scene may animate in */
+  /** Loader has handed the page over: the scene may animate in */
   ready: boolean;
   setReady: (ready: boolean) => void;
   /** WebGL canvas created its first frame (set from onCreated) */
   sceneReady: boolean;
+  /**
+   * Step-one answer implied by the service card the visitor picked, so
+   * choosing a tier is a shortcut into the inquiry form rather than a
+   * decoration. Set through set() on purpose: the form has to re-render.
+   */
+  pickedService: string | null;
+  setPickedService: (value: string) => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
   progress: {
     hero: 0,
-    manifesto: 0,
     work: 0,
     services: 0,
     about: 0,
@@ -38,6 +44,8 @@ export const useAppStore = create<AppState>((set) => ({
   ready: false,
   setReady: (ready) => set({ ready }),
   sceneReady: false,
+  pickedService: null,
+  setPickedService: (pickedService) => set({ pickedService }),
 }));
 
 export const setSceneReady = () => {
